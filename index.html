@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ứng dụng tính chiều cao</title>
+  <style>
+    :root{--bg:#f6f8fb;--card:#ffffff;--accent:#2b7cff;--muted:#8b95a1}
+    *{box-sizing:border-box}
+    body{font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#eef4ff 0%,var(--bg) 100%);margin:0;padding:24px}
+    .card{background:var(--card);width:100%;max-width:520px;padding:28px;border-radius:16px;box-shadow:0 8px 30px rgba(30,40,80,0.08)}
+    h1{margin:0 0 14px;font-size:20px;color:#0f1724}
+    p.lead{margin:0 0 20px;color:var(--muted)}
+    .row{display:flex;gap:12px;align-items:center}
+    input[type=number]{flex:1;padding:12px 14px;border-radius:10px;border:1px solid #e6e9ef;font-size:16px}
+    .btn{background:var(--accent);color:#fff;padding:10px 16px;border:none;border-radius:12px;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(43,124,255,0.18)}
+    .btn:active{transform:translateY(1px)}
+    .result{margin-top:18px;padding:14px;border-radius:10px;background:#f4f8ff;border:1px solid #e1ecff;color:#0b3a83}
+    .small{font-size:13px;color:var(--muted)}
+    .note{margin-top:8px;font-size:13px;color:#4b5563}
+    .footer{display:flex;justify-content:flex-end;margin-top:10px}
+    @media(max-width:440px){.row{flex-direction:column}.btn{width:100%}}
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <h1>Ứng dụng tính chiều cao thông minh</h1>
+    <p class="lead">Vui lòng nhập chiều cao theo cm</p>
+
+    <div class="row">
+      <input id="cmInput" type="number" inputmode="numeric" min="0" placeholder="e.g. 157" aria-label="Chiều cao (cm)">
+      <button id="calcBtn" class="btn">Click để tính</button>
+    </div>
+
+    <div id="output" class="result" style="display:none;">
+      <div id="outText">Chiều cao của bạn là: <strong id="meters">0.00</strong> m</div>
+      <div class="note small">Kết quả được làm tròn đến 2 chữ số thập phân.</div>
+    </div>
+
+    <div class="footer small">Bản demo — có thể nhúng vào trang của bạn</div>
+  </main>
+
+  <script>
+    const input = document.getElementById('cmInput');
+    const btn = document.getElementById('calcBtn');
+    const output = document.getElementById('output');
+    const metersEl = document.getElementById('meters');
+
+    function cmToMeters(cm){
+      if (isNaN(cm) || cm === '') return null;
+      const m = Number(cm) / 100;
+      return Math.round(m * 100) / 100; // 2 decimals
+    }
+
+    function showResult(val){
+      if (val === null){
+        output.style.display = 'none';
+        return;
+      }
+      metersEl.textContent = val.toFixed(2);
+      output.style.display = 'block';
+    }
+
+    btn.addEventListener('click', () => {
+      const cm = input.value.trim();
+      if (!cm){
+        alert('Vui lòng nhập chiều cao bằng centimet');
+        input.focus();
+        return;
+      }
+      const res = cmToMeters(cm);
+      if (res === null){
+        alert('Giá trị không hợp lệ');
+        return;
+      }
+      showResult(res);
+    });
+
+    // allow Enter to calculate
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') btn.click();
+    });
+
+    // optional: persist last value in localStorage
+    input.addEventListener('change', () => {
+      localStorage.setItem('lastCm', input.value);
+    });
+    window.addEventListener('load', () => {
+      const last = localStorage.getItem('lastCm');
+      if (last) input.value = last;
+    });
+  </script>
+</body>
+</html>
